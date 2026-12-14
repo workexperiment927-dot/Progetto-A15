@@ -60,9 +60,12 @@ public class MainActivity extends Activity {
     private static final int MUTED = Color.rgb(106, 120, 143);
     private static final int PAGE_BG = Color.rgb(245, 247, 251);
     private static final Paper[] PAPERS = {
-            new Paper("A4", 26, 8.27f, 11.69f),
-            new Paper("Letter", 2, 8.5f, 11f),
-            new Paper("Legal", 3, 8.5f, 14f)
+            new Paper("A4", 26, 0, 8.27f, 11.69f),
+            new Paper("Letter", 2, 1, 8.5f, 11f),
+            new Paper("Legal", 3, 2, 8.5f, 14f),
+            new Paper("A5", 25, 3, 5.83f, 8.27f),
+            new Paper("B5 (ISO)", 100, 4, 6.93f, 9.84f),
+            new Paper("Oficio", -1, 5, 8.5f, 13.5f)
     };
 
     private UsbManager usbManager;
@@ -228,7 +231,7 @@ public class MainActivity extends Activity {
         LinearLayout paperBox = new LinearLayout(this); paperBox.setOrientation(LinearLayout.VERTICAL);
         TextView paperLabel = text("FORMATO CARTA", 10, MUTED, true);
         paperBox.addView(paperLabel);
-        paperSpinner = spinner(new String[]{"Automatico", "A4", "Letter", "Legal"});
+        paperSpinner = spinner(new String[]{"Automatico", "A4", "Letter", "Legal", "A5", "B5 (ISO)", "Oficio"});
         paperBox.addView(paperSpinner);
         LinearLayout copiesBox = new LinearLayout(this); copiesBox.setOrientation(LinearLayout.VERTICAL);
         TextView copiesLabel = text("COPIE", 10, MUTED, true);
@@ -650,9 +653,13 @@ public class MainActivity extends Activity {
         }
         int selection = paperSpinner.getSelectedItemPosition();
         Paper paper = selection == 0 ? PAPERS[0] : PAPERS[Math.min(selection - 1, PAPERS.length - 1)];
-        PrintAttributes.MediaSize media = "Letter".equals(paper.name)
-                ? PrintAttributes.MediaSize.NA_LETTER
-                : ("Legal".equals(paper.name) ? PrintAttributes.MediaSize.NA_LEGAL : PrintAttributes.MediaSize.ISO_A4);
+        PrintAttributes.MediaSize media;
+        if ("Letter".equals(paper.name)) media = PrintAttributes.MediaSize.NA_LETTER;
+        else if ("Legal".equals(paper.name)) media = PrintAttributes.MediaSize.NA_LEGAL;
+        else if ("A5".equals(paper.name)) media = PrintAttributes.MediaSize.ISO_A5;
+        else if ("B5 (ISO)".equals(paper.name)) media = PrintAttributes.MediaSize.ISO_B5;
+        else if ("Oficio".equals(paper.name)) media = new PrintAttributes.MediaSize("CAVO_OFICIO", "Oficio", 8500, 13500);
+        else media = PrintAttributes.MediaSize.ISO_A4;
         PrintAttributes attributes = new PrintAttributes.Builder()
                 .setMediaSize(media)
                 .setResolution(new PrintAttributes.Resolution("cavo300", "300 dpi", 300, 300))
@@ -813,9 +820,10 @@ public class MainActivity extends Activity {
     }
 
     private static final class Paper {
-        final String name; final int pclCode; final float widthInches, heightInches;
-        Paper(String name, int pclCode, float widthInches, float heightInches) {
-            this.name = name; this.pclCode = pclCode; this.widthInches = widthInches; this.heightInches = heightInches;
+        final String name; final int pclCode, splixId; final float widthInches, heightInches;
+        Paper(String name, int pclCode, int splixId, float widthInches, float heightInches) {
+            this.name = name; this.pclCode = pclCode; this.splixId = splixId;
+            this.widthInches = widthInches; this.heightInches = heightInches;
         }
     }
 
@@ -837,8 +845,7 @@ public class MainActivity extends Activity {
         }
 
         @Override public void sendPage(Bitmap bitmap, Paper paper) throws IOException {
-            int paperId = "Letter".equals(paper.name) ? 1 : ("Legal".equals(paper.name) ? 2 : 0);
-            byte[] data = SplixDriver.renderPageNative(bitmap, paperId, cacheDirectory);
+            byte[] data = SplixDriver.renderPageNative(bitmap, paper.splixId, cacheDirectory);
             if (data == null || data.length == 0) throw new IOException("Il driver SPL non è riuscito a preparare la pagina.");
             int offset = 0;
             while (offset < data.length) {
@@ -858,6 +865,7 @@ public class MainActivity extends Activity {
         PclWriter(UsbDeviceConnection connection, UsbEndpoint endpoint) { this.connection = connection; this.endpoint = endpoint; }
 
         @Override public void sendPage(Bitmap bitmap, Paper paper) throws IOException {
+            if (paper.pclCode < 0) throw new IOException("Il formato Oficio è disponibile nel profilo SPL della Samsung M2070, non nel profilo PCL generico.");
             String esc = "\u001b";
             write((esc + "E" + esc + "&l0O" + esc + "&l" + paper.pclCode + "A" + esc + "&l0E" + esc + "*t" + DPI + "R" + esc + "*r" + bitmap.getWidth() + "S" + esc + "*r" + bitmap.getHeight() + "T" + esc + "*r1A" + esc + "*b0M").getBytes(StandardCharsets.US_ASCII));
             int width = bitmap.getWidth();

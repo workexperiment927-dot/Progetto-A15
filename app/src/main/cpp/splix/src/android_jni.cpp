@@ -102,7 +102,7 @@ Java_it_cavo_stampa_SplixDriver_renderPageNative(JNIEnv *env, jclass, jobject bi
     FILE *tmp = fdopen(tempFd, "w+b");
     if (!tmp) { close(tempFd); delete[] raster; LOGE("Could not open SPL spool"); return nullptr; }
 
-    int paper = paperId == 1 ? 1 : (paperId == 2 ? 2 : 0); // A4, Letter, Legal
+    int paper = paperId; // Maps to PPDFile::paperName: A4, Letter, Legal, A5, B5, Oficio.
     PPDFile ppd;
     ppd.setPaperType(paper);
     ppd.open(nullptr, nullptr, nullptr);

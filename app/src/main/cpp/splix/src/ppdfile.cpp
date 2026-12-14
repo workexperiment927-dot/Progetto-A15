@@ -8,7 +8,14 @@
 #include "errlog.h"
 
 static const char *paperName(int id) {
-    switch (id) { case 1: return "Letter"; case 2: return "Legal"; default: return "A4"; }
+    switch (id) {
+        case 1: return "Letter";
+        case 2: return "Legal";
+        case 3: return "A5";
+        case 4: return "B5";
+        case 5: return "Oficio";
+        default: return "A4";
+    }
 }
 
 PPDFile::PPDFile() : _isOpen(false), _paperType(0) {}
@@ -52,6 +59,9 @@ PPDValue PPDFile::getPageSize(const char *name) {
     if (!strcasecmp(name, "A4")) value.set(595.28f, 841.89f, 11.52f, 15.59f);
     else if (!strcasecmp(name, "Letter")) value.set(612.0f, 792.0f, 11.52f, 15.59f);
     else if (!strcasecmp(name, "Legal")) value.set(612.0f, 1008.0f, 11.52f, 15.59f);
+    else if (!strcasecmp(name, "A5")) value.set(419.53f, 595.28f, 11.52f, 15.59f);
+    else if (!strcasecmp(name, "B5")) value.set(498.90f, 708.66f, 11.52f, 15.59f);
+    else if (!strcasecmp(name, "Oficio")) value.set(612.0f, 972.0f, 11.52f, 15.59f);
     return value;
 }
 
