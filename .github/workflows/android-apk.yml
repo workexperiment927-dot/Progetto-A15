@@ -42,7 +42,18 @@ jobs:
           echo "Android SDK toolchain is ready at $ANDROID_HOME"
 
       - name: Build APK
-        run: gradle --no-daemon assembleDebug
+        shell: bash
+        run: |
+          set -o pipefail
+          log="$RUNNER_TEMP/gradle-build.log"
+          if gradle --no-daemon assembleDebug --stacktrace --console=plain 2>&1 | tee "$log"; then
+            exit 0
+          fi
+          grep -E '(^e: |error:|What went wrong:|Execution failed for task|Could not resolve|A problem occurred)' "$log" | tail -n 20 >> "$GITHUB_STEP_SUMMARY" || true
+          grep -E '(^e: |error:|What went wrong:|Execution failed for task|Could not resolve|A problem occurred)' "$log" | tail -n 10 | while IFS= read -r message; do
+            printf '::error::%s\n' "$message"
+          done
+          exit 1
 
       - name: Publish APK artifact
         uses: actions/upload-artifact@v4
