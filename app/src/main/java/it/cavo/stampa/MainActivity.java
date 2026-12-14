@@ -553,7 +553,9 @@ public class MainActivity extends Activity {
     }
 
     private Bitmap makePageBitmap(Paper paper) {
-        Bitmap bitmap = Bitmap.createBitmap(Math.round(paper.widthInches * DPI), Math.round(paper.heightInches * DPI), Bitmap.Config.RGB_565);
+        // PdfRenderer requires a mutable ARGB_8888 destination bitmap; this format is also
+        // accepted by the native SPL bridge and the generic PCL rasterizer.
+        Bitmap bitmap = Bitmap.createBitmap(Math.round(paper.widthInches * DPI), Math.round(paper.heightInches * DPI), Bitmap.Config.ARGB_8888);
         bitmap.eraseColor(Color.WHITE);
         return bitmap;
     }
