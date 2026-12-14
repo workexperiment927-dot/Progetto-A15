@@ -67,10 +67,12 @@ public class MainActivity extends Activity {
 
     private UsbManager usbManager;
     private UsbDevice selectedDevice;
+    private int diagnosedDeviceId = -1;
+    private volatile String diagnosedLanguage = "";
     private Uri documentUri;
     private String documentName;
     private TextView printerText, documentText, stateText;
-    private Button connectButton, printButton, documentButton, androidPrintButton;
+    private Button connectButton, diagnoseButton, printButton, documentButton, androidPrintButton;
     private Spinner paperSpinner, copiesSpinner;
     private ProgressBar progress;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
@@ -83,9 +85,10 @@ public class MainActivity extends Activity {
                 UsbDevice device = getUsbDevice(intent);
                 if (device != null && intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)) {
                     selectedDevice = device;
+                    diagnosedDeviceId = -1;
+                    diagnosedLanguage = "";
                     updateControls();
-                    if (isKnownSplOnlyModel(device)) showState("Samsung Xpress M2070 collegata. Profilo pronto.", false);
-                    else showState("Stampante collegata. Profilo automatico pronto.", false);
+                    showState("Stampante collegata. Esegui la diagnostica per leggere VID/PID e i comandi dichiarati.", false);
                 } else {
                     updateControls();
                     showState("Accesso USB non autorizzato. Riprova e consenti l'accesso.", true);
@@ -94,6 +97,8 @@ public class MainActivity extends Activity {
                 UsbDevice device = getUsbDevice(intent);
                 if (device != null && selectedDevice != null && device.getDeviceId() == selectedDevice.getDeviceId()) {
                     selectedDevice = null;
+                    diagnosedDeviceId = -1;
+                    diagnosedLanguage = "";
                     updateControls();
                     showState("Stampante scollegata.", true);
                 }
@@ -187,6 +192,16 @@ public class MainActivity extends Activity {
         connectLp.topMargin = dp(15);
         printerCard.addView(connectButton, connectLp);
         connectButton.setOnClickListener(v -> chooseUsbDevice());
+        diagnoseButton = button("Esegui diagnostica USB", Color.rgb(238, 243, 251), BLUE);
+        LinearLayout.LayoutParams diagnoseLp = new LinearLayout.LayoutParams(-1, dp(46));
+        diagnoseLp.topMargin = dp(8);
+        printerCard.addView(diagnoseButton, diagnoseLp);
+        diagnoseButton.setOnClickListener(v -> diagnoseSelectedPrinter());
+        TextView diagnoseHint = text("Legge VID/PID, interfacce e linguaggio dichiarato dalla stampante.", 11, MUTED, false);
+        diagnoseHint.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams diagnoseHintLp = new LinearLayout.LayoutParams(-1, -2);
+        diagnoseHintLp.topMargin = dp(5);
+        printerCard.addView(diagnoseHint, diagnoseHintLp);
         page.addView(printerCard);
 
         LinearLayout fileCard = card();
@@ -227,7 +242,7 @@ public class MainActivity extends Activity {
         TextView note = text("Bianco e nero · resa ottimizzata per la stampante", 12, MUTED, false);
         LinearLayout.LayoutParams noteLp = new LinearLayout.LayoutParams(-1, -2); noteLp.topMargin = dp(11);
         options.addView(note, noteLp);
-        TextView compatibility = text("Samsung Xpress M2070: driver SPL incluso. Per altri modelli serve compatibilità PCL.", 11, Color.rgb(155, 103, 35), false);
+        TextView compatibility = text("La diagnostica USB verifica il linguaggio prima di abilitare la stampa diretta.", 11, Color.rgb(155, 103, 35), false);
         compatibility.setLineSpacing(dp(2), 1f);
         LinearLayout.LayoutParams compatibilityLp = new LinearLayout.LayoutParams(-1, -2); compatibilityLp.topMargin = dp(8);
         options.addView(compatibility, compatibilityLp);
@@ -319,7 +334,7 @@ public class MainActivity extends Activity {
     private void chooseUsbDevice() {
         List<UsbDevice> devices = new ArrayList<>();
         for (UsbDevice device : usbManager.getDeviceList().values()) {
-            if (findPrinterEndpoint(device) != null) devices.add(device);
+            devices.add(device);
         }
         if (devices.isEmpty()) {
             showState("Nessuna stampante USB trovata. Controlla OTG e cavo.", true);
@@ -331,10 +346,11 @@ public class MainActivity extends Activity {
         new AlertDialog.Builder(this).setTitle("Scegli stampante").setItems(names, (dialog, which) -> {
             UsbDevice device = devices.get(which);
             selectedDevice = device;
+            diagnosedDeviceId = -1;
+            diagnosedLanguage = "";
             updateControls();
             if (usbManager.hasPermission(device)) {
-                if (isKnownSplOnlyModel(device)) showState("Samsung Xpress M2070 collegata. Profilo pronto.", false);
-                else showState("Stampante collegata. Profilo automatico pronto.", false);
+                showState("Stampante collegata. Esegui la diagnostica prima di scegliere il profilo di stampa.", false);
             } else {
                 showState("Conferma la richiesta Android per accedere alla stampante.", false);
                 Intent intent = new Intent(ACTION_USB_PERMISSION).setPackage(getPackageName());
@@ -366,6 +382,164 @@ public class MainActivity extends Activity {
             }
         }
         return null;
+    }
+
+    private void diagnoseSelectedPrinter() {
+        final UsbDevice device = selectedDevice;
+        if (device == null) {
+            showState("Collega prima la stampante via USB OTG.", true);
+            return;
+        }
+        if (!usbManager.hasPermission(device)) {
+            showState("Concedi prima l'accesso USB ad Android.", true);
+            return;
+        }
+        diagnoseButton.setEnabled(false);
+        connectButton.setEnabled(false);
+        progress.setVisibility(View.VISIBLE);
+        showState("Lettura delle informazioni USB della stampante…", false);
+        worker.execute(() -> {
+            String report = buildPrinterDiagnostic(device);
+            runOnUiThread(() -> {
+                progress.setVisibility(View.GONE);
+                diagnosedDeviceId = diagnosedLanguage.isEmpty() ? -1 : device.getDeviceId();
+                connectButton.setEnabled(true);
+                diagnoseButton.setEnabled(selectedDevice != null && selectedDevice.getDeviceId() == device.getDeviceId()
+                        && usbManager.hasPermission(device));
+                updateControls();
+                showState(diagnosedDeviceId == device.getDeviceId()
+                        ? "Protocollo USB rilevato: " + diagnosedLanguage + "."
+                        : "Diagnostica completata: linguaggio non dichiarato o non supportato.", diagnosedDeviceId != device.getDeviceId());
+                showDiagnosticDialog(report);
+            });
+        });
+    }
+
+    private String buildPrinterDiagnostic(UsbDevice device) {
+        diagnosedLanguage = "";
+        StringBuilder report = new StringBuilder();
+        report.append("DISPOSITIVO USB\n")
+                .append("Modello/nome: ").append(deviceLabel(device)).append('\n')
+                .append(String.format(Locale.ROOT, "VID:PID: %04X:%04X\n", device.getVendorId(), device.getProductId()))
+                .append("ID decimali: ").append(device.getVendorId()).append(':').append(device.getProductId()).append('\n')
+                .append(String.format(Locale.ROOT, "Classe USB dispositivo: %02X / sottoclasse %02X / protocollo %02X\n",
+                        device.getDeviceClass(), device.getDeviceSubclass(), device.getDeviceProtocol()));
+
+        EndpointInfo printer = findPrinterEndpoint(device);
+        report.append("\nINTERFACCE\n");
+        for (int i = 0; i < device.getInterfaceCount(); i++) {
+            UsbInterface usbInterface = device.getInterface(i);
+            report.append(String.format(Locale.ROOT, "• #%d: classe %02X, sottoclasse %02X, protocollo %02X, endpoint %d\n",
+                    usbInterface.getId(), usbInterface.getInterfaceClass(), usbInterface.getInterfaceSubclass(),
+                    usbInterface.getInterfaceProtocol(), usbInterface.getEndpointCount()));
+            for (int j = 0; j < usbInterface.getEndpointCount(); j++) {
+                UsbEndpoint endpoint = usbInterface.getEndpoint(j);
+                report.append(String.format(Locale.ROOT, "  - %s, tipo %d, indirizzo 0x%02X\n",
+                        endpoint.getDirection() == UsbConstants.USB_DIR_OUT ? "OUT" : "IN",
+                        endpoint.getType(), endpoint.getAddress()));
+            }
+        }
+        if (printer == null) {
+            report.append("\nNessun endpoint di stampa bulk OUT trovato; il trasporto USB diretto non è confermato.\n");
+            report.append("\nEsito: servono driver Android/plugin del produttore o verifica manuale del modello.");
+            return report.toString();
+        }
+
+        String deviceId = readIeee1284DeviceId(device, printer.usbInterface);
+        report.append("\nIDENTIFICAZIONE IEEE 1284\n");
+        if (deviceId == null || deviceId.trim().isEmpty()) {
+            report.append("La stampante non ha restituito un Device ID leggibile tramite la richiesta standard USB.\n");
+            if (isKnownSplOnlyModel(device)) {
+                diagnosedLanguage = "SPL";
+                report.append("Profilo modello noto: Samsung Xpress M2070 Series → SPL. La stampante non ha dichiarato CMD via USB; il profilo deriva dal riconoscimento del modello, non dalla query IEEE 1284.\n")
+                        .append("Driver diretto selezionato: SPL (supporto da convalidare con prova fisica).");
+            } else {
+                report.append("Il linguaggio di stampa non è stato determinato: VID/PID e nome modello da soli non bastano.\n")
+                        .append("Profilo attuale: da verificare sul modello esatto; nessun linguaggio dichiarato.");
+            }
+            return report.toString();
+        }
+
+        String manufacturer = ieee1284Field(deviceId, "MFG");
+        String model = ieee1284Field(deviceId, "MDL");
+        String commands = ieee1284Field(deviceId, "CMD");
+        String description = ieee1284Field(deviceId, "DES");
+        report.append("Device ID IEEE 1284 grezzo: ").append(deviceId).append('\n');
+        if (!manufacturer.isEmpty()) report.append("Produttore dichiarato: ").append(manufacturer).append('\n');
+        if (!model.isEmpty()) report.append("Modello dichiarato: ").append(model).append('\n');
+        if (!description.isEmpty()) report.append("Descrizione: ").append(description).append('\n');
+        report.append("Linguaggi/comandi dichiarati (CMD): ").append(commands.isEmpty() ? "non specificati" : commands).append('\n');
+        String lower = commands.toLowerCase(Locale.ROOT);
+        if (lower.contains("spl") || lower.contains("qpdl")) {
+            diagnosedLanguage = "SPL";
+            report.append("Indicazione: SPL/QPDL dichiarato; usare un driver compatibile con questo modello.");
+        } else if (declaresPclRaster(commands)) {
+            diagnosedLanguage = "PCL";
+            report.append("Indicazione: PCL5/PCL5e dichiarato; profilo raster PCL plausibile, da convalidare con il modello esatto.");
+        } else {
+            report.append("Indicazione: linguaggio non classificato dal rapporto CMD; non selezionare PCL/SPL per supposizione.");
+        }
+        report.append("\n\nNota: i dati sono dichiarati dalla stampante e non provano che un job venga stampato. Confermare con documentazione del modello e prova fisica.");
+        return report.toString();
+    }
+
+    private boolean declaresPclRaster(String commands) {
+        for (String item : commands.toUpperCase(Locale.ROOT).split("[,;]")) {
+            String token = item.trim();
+            if ("PCL".equals(token) || "PCL5".equals(token) || "PCL5E".equals(token) || "PCL5C".equals(token)) return true;
+        }
+        return false;
+    }
+
+    private String readIeee1284DeviceId(UsbDevice device, UsbInterface usbInterface) {
+        UsbDeviceConnection connection = usbManager.openDevice(device);
+        if (connection == null) return null;
+        boolean claimed = false;
+        try {
+            claimed = connection.claimInterface(usbInterface, true);
+            if (!claimed) return null;
+            byte[] header = new byte[2];
+            int headerBytes = connection.controlTransfer(0xA1, 0, 0, usbInterface.getId(), header, header.length, 2500);
+            if (headerBytes < 2) return null;
+            int totalLength = ((header[0] & 0xff) << 8) | (header[1] & 0xff);
+            if (totalLength < 2 || totalLength > 4096) return null;
+            byte[] buffer = new byte[totalLength];
+            int received = connection.controlTransfer(0xA1, 0, 0, usbInterface.getId(), buffer, totalLength, 3000);
+            if (received <= 2) return null;
+            int payloadLength = Math.min(received, totalLength) - 2;
+            return new String(buffer, 2, payloadLength, StandardCharsets.ISO_8859_1).trim();
+        } catch (RuntimeException ignored) {
+            return null;
+        } finally {
+            if (claimed) {
+                try { connection.releaseInterface(usbInterface); } catch (Exception ignored) { }
+            }
+            connection.close();
+        }
+    }
+
+    private String ieee1284Field(String id, String key) {
+        for (String field : id.split(";")) {
+            int colon = field.indexOf(':');
+            if (colon > 0 && field.substring(0, colon).trim().equalsIgnoreCase(key)) {
+                return field.substring(colon + 1).trim();
+            }
+        }
+        return "";
+    }
+
+    private void showDiagnosticDialog(String report) {
+        TextView content = text(report, 12, INK, false);
+        content.setPadding(dp(18), dp(16), dp(18), dp(16));
+        content.setTextIsSelectable(true);
+        content.setLineSpacing(dp(2), 1f);
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(content);
+        new AlertDialog.Builder(this)
+                .setTitle("Diagnostica stampante USB")
+                .setView(scroll)
+                .setPositiveButton("Chiudi", null)
+                .show();
     }
 
     private void openDocumentPicker() {
@@ -401,9 +575,11 @@ public class MainActivity extends Activity {
         if (printerText == null) return;
         printerText.setText(selectedDevice == null ? "Nessuna stampante selezionata" : deviceLabel(selectedDevice));
         boolean printerReady = selectedDevice != null && usbManager.hasPermission(selectedDevice);
+        boolean directPrintReady = printerReady && documentUri != null && hasSupportedDiagnosis(selectedDevice);
         connectButton.setText(printerReady ? "Cambia stampante" : "Collega stampante");
+        diagnoseButton.setEnabled(printerReady);
         printButton.setText("Stampa documento");
-        printButton.setEnabled(printerReady && documentUri != null);
+        printButton.setEnabled(directPrintReady);
         printButton.setAlpha(printButton.isEnabled() ? 1f : 0.48f);
         androidPrintButton.setEnabled(documentUri != null);
         androidPrintButton.setAlpha(androidPrintButton.isEnabled() ? 1f : 0.55f);
@@ -414,6 +590,11 @@ public class MainActivity extends Activity {
         return label.contains("m2070");
     }
 
+    private boolean hasSupportedDiagnosis(UsbDevice device) {
+        return device != null && diagnosedDeviceId == device.getDeviceId()
+                && ("SPL".equals(diagnosedLanguage) || "PCL".equals(diagnosedLanguage));
+    }
+
     private void showState(String message, boolean error) {
         if (stateText != null) { stateText.setText(message); stateText.setTextColor(error ? Color.rgb(185, 70, 59) : MUTED); }
     }
@@ -421,6 +602,15 @@ public class MainActivity extends Activity {
     private void startPrint() {
         if (selectedDevice == null || documentUri == null) return;
         final UsbDevice device = selectedDevice;
+        if (diagnosedDeviceId != device.getDeviceId()) {
+            showState("Esegui prima la diagnostica USB: non invierò dati a un linguaggio non verificato.", true);
+            return;
+        }
+        if (!hasSupportedDiagnosis(device)) {
+            showState("Il linguaggio non è stato identificato come SPL o PCL. Usa un plugin Android o verifica il modello.", true);
+            return;
+        }
+        final String language = diagnosedLanguage;
         final Uri uri = documentUri;
         final int paperSelection = paperSpinner.getSelectedItemPosition();
         final int copies = Integer.parseInt((String) copiesSpinner.getSelectedItem());
@@ -428,7 +618,7 @@ public class MainActivity extends Activity {
         showState("Preparazione del documento…", false);
         worker.execute(() -> {
             try {
-                printDocument(device, uri, paperSelection, copies);
+                printDocument(device, uri, paperSelection, copies, language);
                 runOnUiThread(() -> {
                     setBusy(false);
                     showState("Documento inviato alla stampante.", false);
@@ -471,14 +661,17 @@ public class MainActivity extends Activity {
 
     private void setBusy(boolean busy) {
         progress.setVisibility(busy ? View.VISIBLE : View.GONE);
-        printButton.setEnabled(!busy && selectedDevice != null && usbManager.hasPermission(selectedDevice) && documentUri != null);
+        printButton.setEnabled(!busy && selectedDevice != null && usbManager.hasPermission(selectedDevice)
+                && documentUri != null && hasSupportedDiagnosis(selectedDevice));
         printButton.setText(busy ? "Invio in corso…" : "Stampa documento");
-        connectButton.setEnabled(!busy); documentButton.setEnabled(!busy);
+        connectButton.setEnabled(!busy);
+        diagnoseButton.setEnabled(!busy && selectedDevice != null && usbManager.hasPermission(selectedDevice));
+        documentButton.setEnabled(!busy);
         androidPrintButton.setEnabled(!busy && documentUri != null);
         paperSpinner.setEnabled(!busy); copiesSpinner.setEnabled(!busy);
     }
 
-    private void printDocument(UsbDevice device, Uri uri, int paperSelection, int copies) throws Exception {
+    private void printDocument(UsbDevice device, Uri uri, int paperSelection, int copies, String language) throws Exception {
         EndpointInfo info = findPrinterEndpoint(device);
         if (info == null) throw new IOException("Nessuna interfaccia USB di stampa disponibile.");
         UsbDeviceConnection connection = usbManager.openDevice(device);
@@ -489,9 +682,14 @@ public class MainActivity extends Activity {
         try {
             Paper paper = resolvePaper(uri, paperSelection);
             runOnUiThread(() -> showState("Formato " + paper.name + " · preparazione del documento…", false));
-            PageOutput out = isKnownSplOnlyModel(device)
-                    ? new SplixWriter(connection, info.endpoint, getCacheDir().getAbsolutePath())
-                    : new PclWriter(connection, info.endpoint);
+            PageOutput out;
+            if ("SPL".equals(language)) {
+                out = new SplixWriter(connection, info.endpoint, getCacheDir().getAbsolutePath());
+            } else if ("PCL".equals(language)) {
+                out = new PclWriter(connection, info.endpoint);
+            } else {
+                throw new IOException("Linguaggio di stampa non supportato o non diagnosticato.");
+            }
             String mime = getContentResolver().getType(uri);
             String lowerName = documentName == null ? "" : documentName.toLowerCase(Locale.ROOT);
             boolean isPdf = "application/pdf".equalsIgnoreCase(mime) || lowerName.endsWith(".pdf");
