@@ -27,6 +27,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.ParcelFileDescriptor;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
 import android.provider.OpenableColumns;
 import android.view.Gravity;
 import android.view.View;
@@ -68,7 +70,7 @@ public class MainActivity extends Activity {
     private Uri documentUri;
     private String documentName;
     private TextView printerText, documentText, stateText;
-    private Button connectButton, printButton, documentButton;
+    private Button connectButton, printButton, documentButton, androidPrintButton;
     private Spinner paperSpinner, copiesSpinner;
     private ProgressBar progress;
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
@@ -245,6 +247,16 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams printLp = new LinearLayout.LayoutParams(-1, dp(56)); printLp.topMargin = dp(12);
         page.addView(printButton, printLp);
         printButton.setOnClickListener(v -> startPrint());
+        androidPrintButton = button("Usa un plugin di stampa Android", Color.rgb(238, 243, 251), BLUE);
+        LinearLayout.LayoutParams androidPrintLp = new LinearLayout.LayoutParams(-1, dp(48));
+        androidPrintLp.topMargin = dp(9);
+        page.addView(androidPrintButton, androidPrintLp);
+        androidPrintButton.setOnClickListener(v -> startAndroidPrint());
+        TextView androidPrintHint = text("Apre i servizi installati sul telefono, se disponibili.", 11, MUTED, false);
+        androidPrintHint.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams androidHintLp = new LinearLayout.LayoutParams(-1, -2);
+        androidHintLp.topMargin = dp(5);
+        page.addView(androidPrintHint, androidHintLp);
         TextView footer = text("Nessuna pubblicità. I file restano sul tuo telefono.", 11, MUTED, false);
         footer.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams footerLp = new LinearLayout.LayoutParams(-1, -2); footerLp.topMargin = dp(16);
@@ -392,6 +404,8 @@ public class MainActivity extends Activity {
         printButton.setText("Stampa documento");
         printButton.setEnabled(printerReady && documentUri != null);
         printButton.setAlpha(printButton.isEnabled() ? 1f : 0.48f);
+        androidPrintButton.setEnabled(documentUri != null);
+        androidPrintButton.setAlpha(androidPrintButton.isEnabled() ? 1f : 0.55f);
     }
 
     private boolean isKnownSplOnlyModel(UsbDevice device) {
@@ -426,11 +440,40 @@ public class MainActivity extends Activity {
         });
     }
 
+    private void startAndroidPrint() {
+        if (documentUri == null) return;
+        PrintManager manager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+        if (manager == null) {
+            showState("Il servizio di stampa Android non è disponibile su questo telefono.", true);
+            return;
+        }
+        int selection = paperSpinner.getSelectedItemPosition();
+        Paper paper = selection == 0 ? PAPERS[0] : PAPERS[Math.min(selection - 1, PAPERS.length - 1)];
+        PrintAttributes.MediaSize media = "Letter".equals(paper.name)
+                ? PrintAttributes.MediaSize.NA_LETTER
+                : ("Legal".equals(paper.name) ? PrintAttributes.MediaSize.NA_LEGAL : PrintAttributes.MediaSize.ISO_A4);
+        PrintAttributes attributes = new PrintAttributes.Builder()
+                .setMediaSize(media)
+                .setResolution(new PrintAttributes.Resolution("cavo300", "300 dpi", 300, 300))
+                .setMinMargins(new PrintAttributes.Margins(250, 250, 250, 250))
+                .setColorMode(PrintAttributes.COLOR_MODE_MONOCHROME)
+                .build();
+        try {
+            manager.print("Cavo - " + documentName,
+                    new AndroidPrintAdapter(this, documentUri, documentName), attributes);
+            showState("Menu di stampa Android aperto. Scegli il servizio o plugin disponibile.", false);
+        } catch (RuntimeException error) {
+            showState("Impossibile aprire i servizi di stampa Android: " +
+                    (error.getMessage() == null ? "riprova tra poco." : error.getMessage()), true);
+        }
+    }
+
     private void setBusy(boolean busy) {
         progress.setVisibility(busy ? View.VISIBLE : View.GONE);
         printButton.setEnabled(!busy && selectedDevice != null && usbManager.hasPermission(selectedDevice) && documentUri != null);
         printButton.setText(busy ? "Invio in corso…" : "Stampa documento");
         connectButton.setEnabled(!busy); documentButton.setEnabled(!busy);
+        androidPrintButton.setEnabled(!busy && documentUri != null);
         paperSpinner.setEnabled(!busy); copiesSpinner.setEnabled(!busy);
     }
 

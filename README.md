@@ -21,7 +21,7 @@ Per provare subito l'interfaccia senza installare l'app, apri [`preview/index.ht
 
 Il profilo viene selezionato in base al nome modello esposto dal dispositivo USB: Samsung Xpress M2070/M2070FW usa il motore SPL/QPDL integrato; gli altri modelli usano il motore PCL raster e devono supportare PCL5e/PCL raster. Il supporto non è universale: SPL per altri modelli Samsung, PCL XL/PS e interfacce USB proprietarie non sono inclusi. La serie HP/Samsung va verificata modello per modello.
 
-Il motore M2070 deriva da SpliX 2.0.2 e include un adattatore Android per le pagine generate dall'app. Licenza GPL-2.0-only e attribuzioni sono in `LICENSE` e `app/src/main/cpp/splix/`.
+Il pulsante secondario **Usa un plugin di stampa Android** apre il servizio di stampa di sistema e mostra i servizi abilitati/installati, compresi Samsung o Xiaomi se presenti e compatibili. Il supporto USB dipende dal plugin: alcuni servizi potrebbero funzionare solo via rete. Il motore M2070 deriva da SpliX 2.0.2 e include un adattatore Android per le pagine generate dall'app. Licenza GPL-2.0-only e attribuzioni sono in `LICENSE` e `app/src/main/cpp/splix/`.
 
 ### Sviluppo e stato dei test
 
@@ -46,7 +46,7 @@ Cavo is a native, ad-free Android app for printing documents and images over USB
 
 The app selects a print engine from the model name reported over USB: Samsung Xpress M2070/M2070FW uses the bundled SPL/QPDL engine; other models use the PCL raster engine and must support PCL5e/PCL raster. Compatibility is not universal: SPL for other Samsung models, PCL XL/PS, and proprietary USB interfaces are not included. Check HP/Samsung compatibility by exact model.
 
-The M2070 engine is based on SpliX 2.0.2 with an Android adapter for app-rendered pages. The project is GPL-2.0-only; see `LICENSE` and `app/src/main/cpp/splix/` for license and attribution.
+The secondary **Use an Android print plugin** button opens the system print UI and lists enabled/installed services, including Samsung or Xiaomi services if present and compatible. USB support depends on each plugin; some may work only over a network. The M2070 engine is based on SpliX 2.0.2 with an Android adapter for app-rendered pages. The project is GPL-2.0-only; see `LICENSE` and `app/src/main/cpp/splix/` for license and attribution.
 
 ### Development and test status
 
@@ -71,7 +71,7 @@ Cavo es una aplicación nativa de Android, sin anuncios, para imprimir documento
 
 La aplicación selecciona el motor según el nombre de modelo comunicado por USB: Samsung Xpress M2070/M2070FW utiliza el motor SPL/QPDL incluido; los demás modelos usan el motor PCL raster y deben admitir PCL5e/PCL raster. La compatibilidad no es universal: no se incluye SPL para otros modelos Samsung, PCL XL/PS ni interfaces USB propietarias. Comprueba cada modelo HP/Samsung por separado.
 
-El motor M2070 se basa en SpliX 2.0.2 e incorpora un adaptador Android para las páginas generadas por la aplicación. El proyecto utiliza GPL-2.0-only; consulta `LICENSE` y `app/src/main/cpp/splix/` para la licencia y atribuciones.
+El botón secundario **Usar un plugin de impresión Android** abre el diálogo de impresión del sistema y muestra los servicios habilitados/instalados, incluidos los de Samsung o Xiaomi si están disponibles y son compatibles. El soporte USB depende de cada plugin; algunos solo funcionan por red. El motor M2070 se basa en SpliX 2.0.2 e incorpora un adaptador Android para las páginas generadas por la aplicación. El proyecto utiliza GPL-2.0-only; consulta `LICENSE` y `app/src/main/cpp/splix/` para la licencia y atribuciones.
 
 ### Desarrollo y pruebas
 
@@ -96,7 +96,7 @@ Cavo est une application Android native, sans publicité, permettant d'imprimer 
 
 L'application choisit le moteur selon le nom de modèle déclaré par USB : Samsung Xpress M2070/M2070FW utilise le moteur SPL/QPDL intégré ; les autres modèles utilisent le moteur raster PCL et doivent prendre en charge PCL5e/PCL raster. La compatibilité n'est pas universelle : SPL pour les autres Samsung, PCL XL/PS et les interfaces USB propriétaires ne sont pas inclus. Vérifiez chaque modèle HP/Samsung séparément.
 
-Le moteur M2070 est basé sur SpliX 2.0.2, avec un adaptateur Android pour les pages générées par l'application. Le projet est sous GPL-2.0-only ; voir `LICENSE` et `app/src/main/cpp/splix/` pour la licence et les attributions.
+Le bouton secondaire **Utiliser un service d'impression Android** ouvre l'interface d'impression du système et affiche les services activés/installés, notamment Samsung ou Xiaomi s'ils sont présents et compatibles. La prise en charge USB dépend de chaque extension ; certaines fonctionnent uniquement en réseau. Le moteur M2070 est basé sur SpliX 2.0.2, avec un adaptateur Android pour les pages générées par l'application. Le projet est sous GPL-2.0-only ; voir `LICENSE` et `app/src/main/cpp/splix/` pour la licence et les attributions.
 
 ### Développement et tests
 
@@ -121,7 +121,7 @@ Cavo ist eine native, werbefreie Android-App zum Drucken von Dokumenten und Bild
 
 Die App wählt den Druckpfad anhand des vom USB-Gerät gemeldeten Modellnamens: Samsung Xpress M2070/M2070FW verwendet den integrierten SPL/QPDL-Treiber; andere Modelle verwenden den PCL-Rasterpfad und müssen PCL5e/PCL-Raster unterstützen. Die Kompatibilität ist nicht universell: SPL für weitere Samsung-Modelle, PCL XL/PS und proprietäre USB-Schnittstellen sind nicht enthalten. Bitte jedes HP-/Samsung-Modell einzeln prüfen.
 
-Der M2070-Druckpfad basiert auf SpliX 2.0.2 und enthält einen Android-Adapter für die von der App gerasterten Seiten. Das Projekt steht unter GPL-2.0-only; Lizenz und Hinweise stehen in `LICENSE` und `app/src/main/cpp/splix/`.
+Die zweite Schaltfläche **Android-Druckdienst verwenden** öffnet die System-Druckansicht und zeigt aktivierte/installierte Dienste, darunter Samsung oder Xiaomi, sofern vorhanden und kompatibel. USB-Unterstützung hängt vom jeweiligen Plugin ab; manche funktionieren nur über das Netzwerk. Der M2070-Druckpfad basiert auf SpliX 2.0.2 und enthält einen Android-Adapter für die von der App gerasterten Seiten. Das Projekt steht unter GPL-2.0-only; Lizenz und Hinweise stehen in `LICENSE` und `app/src/main/cpp/splix/`.
 
 ### Entwicklung und Tests
 
@@ -146,7 +146,7 @@ Cavo é uma aplicação Android nativa, sem anúncios, para imprimir documentos 
 
 A aplicação escolhe o motor com base no nome do modelo comunicado por USB: Samsung Xpress M2070/M2070FW usa o motor SPL/QPDL incluído; os outros modelos usam o motor raster PCL e têm de suportar PCL5e/PCL raster. A compatibilidade não é universal: SPL para outros modelos Samsung, PCL XL/PS e interfaces USB proprietárias não estão incluídos. Confirme cada modelo HP/Samsung separadamente.
 
-O motor M2070 baseia-se no SpliX 2.0.2 e inclui um adaptador Android para as páginas geradas pela aplicação. O projeto está sob GPL-2.0-only; consulte `LICENSE` e `app/src/main/cpp/splix/` para a licença e atribuições.
+O botão secundário **Usar serviço de impressão Android** abre o painel de impressão do sistema e mostra os serviços ativos/instalados, incluindo Samsung ou Xiaomi se estiverem disponíveis e forem compatíveis. O suporte USB depende de cada plugin; alguns funcionam apenas pela rede. O motor M2070 baseia-se no SpliX 2.0.2 e inclui um adaptador Android para as páginas geradas pela aplicação. O projeto está sob GPL-2.0-only; consulte `LICENSE` e `app/src/main/cpp/splix/` para a licença e atribuições.
 
 ### Desenvolvimento e testes
 
