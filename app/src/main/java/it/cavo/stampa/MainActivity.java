@@ -159,7 +159,8 @@ public class MainActivity extends Activity {
         brandWords.setPadding(dp(12), 0, 0, 0);
         TextView brand = text("CAVO", 17, INK, true);
         TextView subbrand = text("STAMPA DIRETTA · USB", 10, MUTED, true);
-        brandWords.addView(brand); brandWords.addView(subbrand);
+        TextView credit = text("C.L. Soft by Arena", 9, MUTED, false);
+        brandWords.addView(brand); brandWords.addView(subbrand); brandWords.addView(credit);
         brandRow.addView(brandWords);
         page.addView(brandRow);
 
