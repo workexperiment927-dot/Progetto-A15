@@ -115,27 +115,31 @@ final class AndroidPrintAdapter extends PrintDocumentAdapter {
                                        CancellationSignal cancellation) throws Exception {
         try (ParcelFileDescriptor descriptor = resolver.openFileDescriptor(uri, "r")) {
             if (descriptor == null) throw new IOException("PDF non accessibile");
-            try (PdfRenderer renderer = new PdfRenderer(descriptor);
-                 PrintedPdfDocument document = new PrintedPdfDocument(context, attributes)) {
-                for (int index = 0; index < renderer.getPageCount(); index++) {
-                    if (cancellation.isCanceled()) return;
-                    if (!containsPage(ranges, index)) continue;
-                    PdfRenderer.Page sourcePage = renderer.openPage(index);
-                    Bitmap bitmap = null;
-                    try {
-                        int width = Math.max(1, (int) (sourcePage.getWidth() * RENDER_DPI / 72f));
-                        int height = Math.max(1, (int) (sourcePage.getHeight() * RENDER_DPI / 72f));
-                        bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
-                        Matrix transform = new Matrix();
-                        transform.setScale(width / (float) sourcePage.getWidth(), height / (float) sourcePage.getHeight());
-                        sourcePage.render(bitmap, null, transform, PdfRenderer.Page.RENDER_MODE_FOR_PRINT);
-                        drawOnPrintPage(document, bitmap, index + 1);
-                    } finally {
-                        sourcePage.close();
-                        if (bitmap != null) bitmap.recycle();
+            try (PdfRenderer renderer = new PdfRenderer(descriptor)) {
+                PrintedPdfDocument document = new PrintedPdfDocument(context, attributes);
+                try {
+                    for (int index = 0; index < renderer.getPageCount(); index++) {
+                        if (cancellation.isCanceled()) return;
+                        if (!containsPage(ranges, index)) continue;
+                        PdfRenderer.Page sourcePage = renderer.openPage(index);
+                        Bitmap bitmap = null;
+                        try {
+                            int width = Math.max(1, (int) (sourcePage.getWidth() * RENDER_DPI / 72f));
+                            int height = Math.max(1, (int) (sourcePage.getHeight() * RENDER_DPI / 72f));
+                            bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+                            Matrix transform = new Matrix();
+                            transform.setScale(width / (float) sourcePage.getWidth(), height / (float) sourcePage.getHeight());
+                            sourcePage.render(bitmap, null, transform, PdfRenderer.Page.RENDER_MODE_FOR_PRINT);
+                            drawOnPrintPage(document, bitmap, index + 1);
+                        } finally {
+                            sourcePage.close();
+                            if (bitmap != null) bitmap.recycle();
+                        }
                     }
+                    document.writeTo(output);
+                } finally {
+                    document.close();
                 }
-                document.writeTo(output);
             }
         }
     }
@@ -159,10 +163,14 @@ final class AndroidPrintAdapter extends PrintDocumentAdapter {
             bitmap = BitmapFactory.decodeStream(input, null, options);
         }
         if (bitmap == null) throw new IOException("Impossibile decodificare l'immagine");
-        try (PrintedPdfDocument document = new PrintedPdfDocument(context, attributes)) {
+        PrintedPdfDocument document = new PrintedPdfDocument(context, attributes);
+        try {
             drawOnPrintPage(document, bitmap, 1);
             document.writeTo(output);
-        } finally { bitmap.recycle(); }
+        } finally {
+            document.close();
+            bitmap.recycle();
+        }
     }
 
     private static void drawOnPrintPage(PrintedPdfDocument document, Bitmap bitmap, int pageNumber) {
