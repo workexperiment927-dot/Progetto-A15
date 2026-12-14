@@ -1,0 +1,3 @@
+<resources>
+    <!-- USB printer devices are also discovered dynamically via UsbManager. -->
+</resources>

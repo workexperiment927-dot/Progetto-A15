@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Cavo — anteprima app</title>
+  <style>
+    :root{--bg:#f5f7fb;--ink:#172238;--muted:#6a788f;--blue:#246bfd;--line:#e5eaf2;--green:#16845b;--red:#b9463b;--card:#fff;--shadow:0 18px 55px rgba(27,47,82,.08)}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 84% 5%,#e7efff 0,transparent 34%),var(--bg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+    .shell{max-width:1050px;margin:0 auto;padding:24px 24px 52px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:12px;font-weight:850;letter-spacing:.08em}.mark{width:44px;height:44px;display:grid;place-items:center;border-radius:15px;background:var(--blue);color:white;font-size:24px;box-shadow:0 8px 20px #246bfd38}.tag{font-size:11px;color:var(--muted);letter-spacing:.13em;font-weight:750}.preview-pill{border:1px solid #cfdbef;border-radius:99px;padding:8px 12px;background:#ffffffa8;color:#51617a;font-size:12px;font-weight:700}
+    .hero{padding:44px 0 27px;max-width:690px}.hero h1{font-size:clamp(34px,7vw,56px);line-height:1.03;letter-spacing:-.045em;margin:0 0 14px}.hero p{max-width:590px;color:var(--muted);font-size:16px;margin:0}
+    .layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:18px;align-items:start}.stack{display:grid;gap:16px}.card{background:var(--card);border:1px solid #edf0f6;border-radius:22px;padding:22px;box-shadow:var(--shadow)}.section{display:flex;align-items:center;gap:12px}.num{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#ebf2ff;color:var(--blue);font-weight:800;font-size:12px}.section h2{font-size:13px;letter-spacing:.07em;margin:0}.section p{font-size:12px;color:var(--muted);margin:2px 0 0}.device{display:flex;align-items:center;gap:13px;margin-top:21px;padding:15px;border:1px solid var(--line);border-radius:15px;background:#fbfcfe}.printer-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:13px;background:#eef3fc;font-size:20px}.device-name{font-weight:750}.device-meta{font-size:12px;color:var(--muted)}.device-state{margin-left:auto;display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11px;white-space:nowrap}.dot{width:8px;height:8px;border-radius:50%;background:#b7c1d0}.dot.on{background:#22a474;box-shadow:0 0 0 4px #22a47420}
+    button,select,.file-label{font:inherit}button{border:0;cursor:pointer}.primary{width:100%;border-radius:14px;background:var(--blue);color:white;font-weight:750;padding:14px 18px;transition:.18s;box-shadow:0 7px 16px #246bfd25}.primary:hover{background:#1559e5;transform:translateY(-1px)}.primary:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;transform:none}.secondary{background:#eef3fb;color:#245ac7;font-weight:750;border-radius:13px;padding:12px 16px}.secondary:hover{background:#e2ebfb}.full{width:100%;margin-top:15px}.file-box{margin-top:19px;border:1.5px dashed #cbd5e4;border-radius:16px;padding:18px;display:flex;align-items:center;gap:14px;background:#fbfcff}.file-box.loaded{border-color:#8eafe9;background:#f7faff}.file-icon{font-size:22px}.file-name{font-weight:750;overflow-wrap:anywhere}.file-help{font-size:12px;color:var(--muted)}input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.file-label{display:inline-block;cursor:pointer}.settings{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}.field label{display:block;font-size:10px;letter-spacing:.08em;color:var(--muted);font-weight:800;margin-bottom:6px}.field select{width:100%;min-height:46px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:0 12px;color:var(--ink);font-size:14px}.tip{font-size:12px;color:#8a6322;background:#fff8e9;border-radius:12px;padding:11px 12px;margin:14px 0 0}.hint{font-size:12px;color:var(--muted);text-align:center;margin:13px 0 0}.status{min-height:25px;text-align:center;color:var(--muted);font-size:13px;margin:13px 0 0}.status.ok{color:var(--green)}.status.error{color:var(--red)}.preview{min-height:230px;display:grid;place-items:center;border:1px solid var(--line);border-radius:16px;background:linear-gradient(135deg,#fafbfd,#f0f4fa);overflow:hidden;margin-top:18px}.preview-empty{text-align:center;color:var(--muted);padding:30px}.preview-empty b{display:block;color:#8492a7;font-size:27px;margin-bottom:5px}.preview img{display:block;max-width:100%;max-height:460px;object-fit:contain}.preview iframe{width:100%;height:470px;border:0;background:white}.file-link{font-size:12px;color:var(--blue);font-weight:700;text-decoration:none}.fineprint{font-size:11px;color:var(--muted);margin-top:18px;text-align:center}.bar{height:6px;border-radius:99px;background:#edf1f7;overflow:hidden;margin:12px 0}.bar span{display:block;width:0;height:100%;background:linear-gradient(90deg,#246bfd,#58a4ff);transition:width .4s}.steps{display:flex;gap:6px;margin-top:13px}.step{height:5px;flex:1;border-radius:99px;background:#e8edf5}.step.active{background:var(--blue)}.notice{margin-top:21px;border:1px solid #dbe5f3;background:#ffffff9c;border-radius:16px;padding:13px 16px;color:#5f6f86;font-size:12px}.notice strong{color:var(--ink)}
+    @media(max-width:760px){.shell{padding:18px 16px 36px}.hero{padding:34px 0 23px}.layout{grid-template-columns:1fr}.right{order:2}.card{padding:18px;border-radius:19px}.preview iframe{height:390px}.preview{min-height:190px}.preview-pill{font-size:10px}}
+    @media print{body{background:white}.top,.hero,.layout .stack:first-child,.notice,.fineprint{display:none}.shell{padding:0}.layout{display:block}.card{box-shadow:none;border:0}.preview{border:0}.preview iframe{height:100vh}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="top">
+      <div class="brand"><div class="mark" aria-hidden="true">↗</div><div>CAVO<div class="tag">STAMPA DIRETTA · USB</div></div></div>
+      <span class="preview-pill">ANTEPRIMA INTERATTIVA · SIMULAZIONE</span>
+    </header>
+    <section class="hero">
+      <h1>Stampa, senza<br>perdere tempo.</h1>
+      <p>Un'anteprima navigabile del flusso Cavo: scegli una stampante demo, carica un documento e prova le impostazioni. Nessun account e nessuna pubblicità.</p>
+    </section>
+    <div class="layout">
+      <div class="stack">
+        <section class="card" aria-labelledby="printer-title">
+          <div class="section"><span class="num">01</span><div><h2 id="printer-title">STAMPANTE USB</h2><p>Profilo selezionato automaticamente</p></div></div>
+          <div class="device">
+            <div class="printer-icon" aria-hidden="true">▤</div>
+            <div><div id="printerName" class="device-name">Nessuna stampante collegata</div><div id="printerMode" class="device-meta">Scegli un dispositivo dimostrativo</div></div>
+            <div class="device-state"><span id="printerDot" class="dot"></span><span id="printerState">Offline</span></div>
+          </div>
+          <div class="settings" style="margin-top:14px">
+            <div class="field"><label for="printerSelect">STAMPANTE DEMO</label><select id="printerSelect"><option value="m2070">Samsung Xpress M2070FW</option><option value="pcl">HP · profilo PCL compatibile</option></select></div>
+            <div class="field"><label>&nbsp;</label><button id="connectButton" class="secondary" style="width:100%;min-height:46px">Collega demo</button></div>
+          </div>
+        </section>
+        <section class="card" aria-labelledby="document-title">
+          <div class="section"><span class="num">02</span><div><h2 id="document-title">DOCUMENTO</h2><p>PDF o immagine · JPEG, PNG, WebP</p></div></div>
+          <div id="fileBox" class="file-box">
+            <span class="file-icon" aria-hidden="true">▧</span>
+            <div style="min-width:0;flex:1"><div id="fileName" class="file-name">Nessun file scelto</div><div id="fileHelp" class="file-help">I file vengono elaborati solo in questa anteprima</div></div>
+            <label class="secondary file-label" for="fileInput">Scegli file</label>
+            <input id="fileInput" type="file" accept="application/pdf,image/jpeg,image/png,image/webp">
+          </div>
+          <div class="preview" id="preview"><div class="preview-empty"><b>▤</b>L'anteprima del documento apparirà qui</div></div>
+        </section>
+        <section class="card" aria-labelledby="settings-title">
+          <div class="section"><span class="num">03</span><div><h2 id="settings-title">IMPOSTAZIONI</h2><p>Automatiche, con controllo manuale</p></div></div>
+          <div class="settings">
+            <div class="field"><label for="paperSelect">FORMATO CARTA</label><select id="paperSelect"><option value="auto">Automatico (predefinito)</option><option value="A4">A4</option><option value="Letter">Letter</option><option value="Legal">Legal</option></select></div>
+            <div class="field"><label for="copiesSelect">COPIE</label><select id="copiesSelect"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+          </div>
+          <div class="tip" id="compatTip">Samsung M2070: driver SPL/QPDL · bianco e nero.</div>
+          <div id="status" class="status" role="status" aria-live="polite">Collega una stampante demo e scegli un documento.</div>
+          <div class="bar" aria-hidden="true"><span id="progress"></span></div>
+          <button id="printButton" class="primary" disabled>Simula stampa</button>
+          <div class="steps" aria-hidden="true"><span class="step"></span><span class="step"></span><span class="step"></span></div>
+          <p class="hint">Nessuna pubblicità. I file non vengono caricati su un server.</p>
+        </section>
+      </div>
+      <aside class="stack right">
+        <section class="card">
+          <div class="section"><span class="num">↗</span><div><h2>ANTEPRIMA DOCUMENTO</h2><p>Controlla il file prima della simulazione</p></div></div>
+          <div class="preview" id="sidePreview"><div class="preview-empty"><b>▧</b>Carica un documento per vederlo</div></div>
+          <a id="openFile" class="file-link" href="#" target="_blank" rel="noopener" hidden>Apri documento in una nuova scheda</a>
+        </section>
+        <div class="notice"><strong>Nota sulla simulazione</strong><br>Questa pagina prova interfaccia, selezione file, profilo e impostazioni. Un browser non invia SPL/PCL direttamente alla porta USB: per la stampa reale usa l'app Android Cavo con OTG.</div>
+        <div class="fineprint">Prototipo web di Cavo · nessun dato viene inviato in rete</div>
+      </aside>
+    </div>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let connected = false, objectUrl = null, timer = null;
+    const fileInput = $('fileInput');
+    const previewMarkup = (file, url) => {
+      if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) return `<iframe title="Anteprima PDF" src="${url}#toolbar=0&navpanes=0"></iframe>`;
+      if (file.type.startsWith('image/')) return `<img src="${url}" alt="Anteprima di ${file.name.replace(/[&<>\"]/g,'')}"/>`;
+      return '<div class="preview-empty"><b>▤</b>Questo tipo di file non ha anteprima nel browser</div>';
+    };
+    function updateButton(){ $('printButton').disabled = !(connected && fileInput.files.length); }
+    $('printerSelect').addEventListener('change', () => {
+      const m2070 = $('printerSelect').value === 'm2070';
+      $('compatTip').textContent = m2070 ? 'Samsung M2070: profilo SPL/QPDL selezionato automaticamente · bianco e nero.' : 'HP demo: simulazione del profilo PCL · la compatibilità reale dipende dal modello.';
+      if (connected) {
+        $('printerName').textContent = m2070 ? 'Samsung Xpress M2070FW' : 'HP · stampante dimostrativa';
+        $('printerMode').textContent = m2070 ? 'Profilo SPL/QPDL · monocromatico' : 'Profilo PCL · monocromatico';
+        $('status').textContent = m2070 ? 'Profilo SPL/QPDL selezionato automaticamente.' : 'Profilo PCL selezionato per la stampante demo.';
+      }
+    });
+    $('connectButton').addEventListener('click', () => {
+      connected = true;
+      const m2070 = $('printerSelect').value === 'm2070';
+      $('printerName').textContent = m2070 ? 'Samsung Xpress M2070FW' : 'HP · stampante dimostrativa';
+      $('printerMode').textContent = m2070 ? 'Profilo SPL/QPDL · monocromatico' : 'Profilo PCL · monocromatico';
+      $('printerState').textContent = 'Pronta'; $('printerDot').classList.add('on');
+      $('connectButton').textContent = 'Collegata'; $('status').className = 'status';
+      $('status').textContent = 'Stampante demo pronta. Ora scegli un documento.'; updateButton();
+    });
+    fileInput.addEventListener('change', () => {
+      clearTimeout(timer); $('progress').style.width = '0';
+      const file = fileInput.files[0];
+      if (!file) return;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      objectUrl = URL.createObjectURL(file);
+      $('fileName').textContent = file.name;
+      $('fileHelp').textContent = `${(file.size/1024/1024).toFixed(file.size > 1024*1024 ? 1 : 2)} MB · pronto per l'anteprima`;
+      $('fileBox').classList.add('loaded');
+      const markup = previewMarkup(file, objectUrl);
+      $('preview').innerHTML = markup; $('sidePreview').innerHTML = markup;
+      $('openFile').href = objectUrl; $('openFile').hidden = false;
+      if ($('paperSelect').value === 'auto') $('status').textContent = 'Formato automatico · A4 predefinito per questa anteprima web.';
+      updateButton();
+    });
+    $('paperSelect').addEventListener('change', () => {
+      if (fileInput.files.length) $('status').textContent = $('paperSelect').value === 'auto' ? 'Formato automatico · A4 predefinito nella simulazione.' : `Formato carta: ${$('paperSelect').value}.`;
+    });
+    $('printButton').addEventListener('click', () => {
+      if (!connected || !fileInput.files.length) return;
+      clearTimeout(timer); $('printButton').disabled = true; $('printButton').textContent = 'Preparazione…';
+      $('status').className = 'status'; $('status').textContent = 'Preparazione della pagina…';
+      const steps = [...document.querySelectorAll('.step')]; steps.forEach(s=>s.classList.remove('active'));
+      $('progress').style.width = '8%';
+      let n=0;
+      const tick=()=>{n++; $('progress').style.width = `${n*33}%`; steps.slice(0,n).forEach(s=>s.classList.add('active'));
+        if(n<3){$('status').textContent=['','Profilo stampante selezionato…','Documento rasterizzato nella simulazione…'][n];$('printButton').textContent=n===1?'Elaborazione…':'Invio simulato…';timer=setTimeout(tick,550);}
+        else{$('status').className='status ok';$('status').textContent='Simulazione completata. Nessun job USB è stato inviato.';$('printButton').textContent='Simula di nuovo';$('printButton').disabled=false;}
+      };
+      timer=setTimeout(tick,500);
+    });
+    window.addEventListener('beforeunload',()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);});
+  </script>
+</body>
+</html>
