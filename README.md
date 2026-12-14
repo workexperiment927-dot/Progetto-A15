@@ -25,7 +25,7 @@ Il motore M2070 deriva da SpliX 2.0.2 e include un adattatore Android per le pag
 
 ### Sviluppo e stato dei test
 
-Apri il progetto in Android Studio con JDK 17, Android SDK Platform 35, Android NDK 27.2.12479018 e CMake 3.22.1, oppure usa la build automatica GitHub Actions. Dopo aver pubblicato il branch, apri **Actions → Build Android APK** e scarica l'artifact `cavo-debug-apk` (oppure avvia manualmente **Run workflow**). È un APK debug installabile, non una release firmata per Google Play. Il telefono deve supportare USB host/OTG. L'encoder nativo ha superato un test host con job QPDL; la build Android e la stampa fisica su M2070FW restano da verificare.
+Apri il progetto in Android Studio con JDK 17, Android SDK Platform 35, Android NDK 27.3.13750724 e CMake 3.31.5, oppure usa la build automatica GitHub Actions. Dopo aver pubblicato il branch, apri **Actions → Build Android APK** e scarica l'artifact `cavo-debug-apk` (oppure avvia manualmente **Run workflow**). È un APK debug installabile, non una release firmata per Google Play. Il telefono deve supportare USB host/OTG. L'encoder nativo ha superato un test host con job QPDL; la build Android e la stampa fisica su M2070FW restano da verificare.
 
 ---
 
@@ -50,7 +50,7 @@ The M2070 engine is based on SpliX 2.0.2 with an Android adapter for app-rendere
 
 ### Development and test status
 
-Open the project in Android Studio with JDK 17, Android SDK Platform 35, Android NDK 27.2.12479018, and CMake 3.22.1, or use the GitHub Actions build. After pushing the branch, open **Actions → Build Android APK** and download the `cavo-debug-apk` artifact (or run **Run workflow** manually). This is an installable debug APK, not a Google Play-signed release. The phone must support USB host/OTG. The native encoder passed a host smoke test and produced a QPDL test job; the Android build and physical M2070FW print still need verification.
+Open the project in Android Studio with JDK 17, Android SDK Platform 35, Android NDK 27.3.13750724, and CMake 3.31.5, or use the GitHub Actions build. After pushing the branch, open **Actions → Build Android APK** and download the `cavo-debug-apk` artifact (or run **Run workflow** manually). This is an installable debug APK, not a Google Play-signed release. The phone must support USB host/OTG. The native encoder passed a host smoke test and produced a QPDL test job; the Android build and physical M2070FW print still need verification.
 
 ---
 
@@ -75,7 +75,7 @@ El motor M2070 se basa en SpliX 2.0.2 e incorpora un adaptador Android para las 
 
 ### Desarrollo y pruebas
 
-Abre el proyecto en Android Studio con JDK 17, Android SDK Platform 35, Android NDK 27.2.12479018 y CMake 3.22.1, o utiliza GitHub Actions. Después de publicar la rama, abre **Actions → Build Android APK** y descarga el artefacto `cavo-debug-apk` (o ejecuta **Run workflow** manualmente). Es un APK debug instalable, no una versión firmada para Google Play. El teléfono debe admitir USB host/OTG. El codificador nativo superó una prueba local y generó un trabajo QPDL; aún falta verificar la compilación Android y la impresión física con una M2070FW.
+Abre el proyecto en Android Studio con JDK 17, Android SDK Platform 35, Android NDK 27.3.13750724 y CMake 3.31.5, o utiliza GitHub Actions. Después de publicar la rama, abre **Actions → Build Android APK** y descarga el artefacto `cavo-debug-apk` (o ejecuta **Run workflow** manualmente). Es un APK debug instalable, no una versión firmada para Google Play. El teléfono debe admitir USB host/OTG. El codificador nativo superó una prueba local y generó un trabajo QPDL; aún falta verificar la compilación Android y la impresión física con una M2070FW.
 
 ---
 
@@ -100,7 +100,7 @@ Le moteur M2070 est basé sur SpliX 2.0.2, avec un adaptateur Android pour les p
 
 ### Développement et tests
 
-Ouvrez le projet dans Android Studio avec JDK 17, Android SDK Platform 35, Android NDK 27.2.12479018 et CMake 3.22.1, ou utilisez GitHub Actions. Après avoir publié la branche, ouvrez **Actions → Build Android APK** et téléchargez l'artifact `cavo-debug-apk` (ou lancez **Run workflow** manuellement). Il s'agit d'un APK debug installable, pas d'une version signée pour Google Play. Le téléphone doit prendre en charge USB host/OTG. L'encodeur natif a réussi un test local et produit un travail QPDL ; la compilation Android et l'impression réelle avec une M2070FW restent à vérifier.
+Ouvrez le projet dans Android Studio avec JDK 17, Android SDK Platform 35, Android NDK 27.3.13750724 et CMake 3.31.5, ou utilisez GitHub Actions. Après avoir publié la branche, ouvrez **Actions → Build Android APK** et téléchargez l'artifact `cavo-debug-apk` (ou lancez **Run workflow** manuellement). Il s'agit d'un APK debug installable, pas d'une version signée pour Google Play. Le téléphone doit prendre en charge USB host/OTG. L'encodeur natif a réussi un test local et produit un travail QPDL ; la compilation Android et l'impression réelle avec une M2070FW restent à vérifier.
 
 ---
 
@@ -125,7 +125,7 @@ Der M2070-Druckpfad basiert auf SpliX 2.0.2 und enthält einen Android-Adapter f
 
 ### Entwicklung und Tests
 
-Das Projekt in Android Studio mit JDK 17, Android SDK Platform 35, Android NDK 27.2.12479018 und CMake 3.22.1 öffnen oder GitHub Actions verwenden. Nach dem Push des Branches **Actions → Build Android APK** öffnen und das Artifact `cavo-debug-apk` herunterladen (oder **Run workflow** manuell starten). Es ist ein installierbares Debug-APK, keine für Google Play signierte Release-Version. Das Telefon muss USB-Host/OTG unterstützen. Der native Encoder hat einen lokalen Smoke-Test bestanden und einen QPDL-Testauftrag erzeugt; Android-Build und echter Druck mit M2070FW müssen noch geprüft werden.
+Das Projekt in Android Studio mit JDK 17, Android SDK Platform 35, Android NDK 27.3.13750724 und CMake 3.31.5 öffnen oder GitHub Actions verwenden. Nach dem Push des Branches **Actions → Build Android APK** öffnen und das Artifact `cavo-debug-apk` herunterladen (oder **Run workflow** manuell starten). Es ist ein installierbares Debug-APK, keine für Google Play signierte Release-Version. Das Telefon muss USB-Host/OTG unterstützen. Der native Encoder hat einen lokalen Smoke-Test bestanden und einen QPDL-Testauftrag erzeugt; Android-Build und echter Druck mit M2070FW müssen noch geprüft werden.
 
 ---
 
@@ -150,4 +150,4 @@ O motor M2070 baseia-se no SpliX 2.0.2 e inclui um adaptador Android para as pá
 
 ### Desenvolvimento e testes
 
-Abra o projeto no Android Studio com JDK 17, Android SDK Platform 35, Android NDK 27.2.12479018 e CMake 3.22.1, ou utilize o GitHub Actions. Depois de publicar o branch, abra **Actions → Build Android APK** e descarregue o artifact `cavo-debug-apk` (ou execute **Run workflow** manualmente). É um APK debug instalável, não uma versão assinada para a Google Play. O telemóvel tem de suportar USB host/OTG. O codificador nativo passou num teste local e gerou um trabalho QPDL; ainda falta validar a compilação Android e a impressão física numa M2070FW.
+Abra o projeto no Android Studio com JDK 17, Android SDK Platform 35, Android NDK 27.3.13750724 e CMake 3.31.5, ou utilize o GitHub Actions. Depois de publicar o branch, abra **Actions → Build Android APK** e descarregue o artifact `cavo-debug-apk` (ou execute **Run workflow** manualmente). É um APK debug instalável, não uma versão assinada para a Google Play. O telemóvel tem de suportar USB host/OTG. O codificador nativo passou num teste local e gerou um trabalho QPDL; ainda falta validar a compilação Android e a impressão física numa M2070FW.

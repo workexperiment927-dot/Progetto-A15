@@ -33,11 +33,13 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Install Android SDK, NDK and CMake
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android build components
-        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+      - name: Verify preinstalled Android toolchain
+        run: |
+          test -d "$ANDROID_HOME/platforms/android-35"
+          test -d "$ANDROID_HOME/build-tools/35.0.0"
+          test -d "$ANDROID_HOME/ndk/27.3.13750724"
+          test -d "$ANDROID_HOME/cmake/3.31.5"
+          echo "Android SDK toolchain is ready at $ANDROID_HOME"
 
       - name: Build APK
         run: gradle --no-daemon assembleDebug

@@ -3,7 +3,7 @@ plugins { id("com.android.application") }
 android {
     namespace = "it.cavo.stampa"
     compileSdk = 35
-    ndkVersion = "27.2.12479018"
+    ndkVersion = "27.3.13750724"
 
     defaultConfig {
         applicationId = "it.cavo.stampa"
@@ -17,6 +17,6 @@ android {
         }
     }
     externalNativeBuild {
-        cmake { path = file("src/main/cpp/CMakeLists.txt"); version = "3.22.1" }
+        cmake { path = file("src/main/cpp/CMakeLists.txt"); version = "3.31.5" }
     }
 }
