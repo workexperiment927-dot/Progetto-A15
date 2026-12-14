@@ -242,7 +242,7 @@ public class MainActivity extends Activity {
         TextView note = text("Bianco e nero · resa ottimizzata per la stampante", 12, MUTED, false);
         LinearLayout.LayoutParams noteLp = new LinearLayout.LayoutParams(-1, -2); noteLp.topMargin = dp(11);
         options.addView(note, noteLp);
-        TextView compatibility = text("La diagnostica USB verifica il linguaggio prima di abilitare la stampa diretta.", 11, Color.rgb(155, 103, 35), false);
+        TextView compatibility = text("Diagnostica USB + profilo SPL ufficiale per Samsung M2070FW.", 11, Color.rgb(155, 103, 35), false);
         compatibility.setLineSpacing(dp(2), 1f);
         LinearLayout.LayoutParams compatibilityLp = new LinearLayout.LayoutParams(-1, -2); compatibilityLp.topMargin = dp(8);
         options.addView(compatibility, compatibilityLp);
@@ -439,6 +439,13 @@ public class MainActivity extends Activity {
                         endpoint.getType(), endpoint.getAddress()));
             }
         }
+        if (isKnownSplOnlyModel(device)) {
+            report.append("\nPROFILO DA MANUALE HP/SAMSUNG · Xpress M207xFW\n")
+                    .append("Linguaggio: SPL (il manuale elenca il driver SPL; PCL e PS non risultano disponibili per la serie).\n")
+                    .append("Interfaccia: Hi-Speed USB 2.0. Risoluzione massima dichiarata: 1.200 × 1.200 dpi effettivi.\n")
+                    .append("Formati dichiarati: A4, A5, B5 ISO/JIS, Oficio, buste DL/C5 e formati personalizzati.\n")
+                    .append("Il modello non ha un sensore automatico del formato carta: Automatico in Cavo deriva dalle dimensioni del documento, non da un rilevamento della stampante.\n");
+        }
         if (printer == null) {
             report.append("\nNessun endpoint di stampa bulk OUT trovato; il trasporto USB diretto non è confermato.\n");
             report.append("\nEsito: servono driver Android/plugin del produttore o verifica manuale del modello.");
@@ -470,7 +477,10 @@ public class MainActivity extends Activity {
         if (!description.isEmpty()) report.append("Descrizione: ").append(description).append('\n');
         report.append("Linguaggi/comandi dichiarati (CMD): ").append(commands.isEmpty() ? "non specificati" : commands).append('\n');
         String lower = commands.toLowerCase(Locale.ROOT);
-        if (lower.contains("spl") || lower.contains("qpdl")) {
+        if (isKnownSplOnlyModel(device) || model.toLowerCase(Locale.ROOT).contains("m2070")) {
+            diagnosedLanguage = "SPL";
+            report.append("Profilo manuale ufficiale Samsung Xpress M207xFW: SPL; il manuale elenca il driver SPL e non elenca driver PCL/PS per questa famiglia. Il profilo SPL ha priorità sui comandi generici dichiarati.");
+        } else if (lower.contains("spl") || lower.contains("qpdl")) {
             diagnosedLanguage = "SPL";
             report.append("Indicazione: SPL/QPDL dichiarato; usare un driver compatibile con questo modello.");
         } else if (declaresPclRaster(commands)) {
