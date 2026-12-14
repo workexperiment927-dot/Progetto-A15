@@ -119,6 +119,7 @@ public class MainActivity extends Activity {
         usbManager = (UsbManager) getSystemService(Context.USB_SERVICE);
         buildInterface();
         registerUsbReceiver();
+        handleIncomingShare(getIntent());
         updateControls();
     }
 
@@ -563,14 +564,44 @@ public class MainActivity extends Activity {
         startActivityForResult(intent, PICK_DOCUMENT);
     }
 
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleIncomingShare(intent);
+        updateControls();
+    }
+
+    private void handleIncomingShare(Intent intent) {
+        if (intent == null || !Intent.ACTION_SEND.equals(intent.getAction())) return;
+        Uri sharedUri = null;
+        if (Build.VERSION.SDK_INT >= 33) {
+            sharedUri = intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri.class);
+        } else {
+            //noinspection deprecation
+            sharedUri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
+        }
+        if (sharedUri == null && intent.getClipData() != null && intent.getClipData().getItemCount() > 0) {
+            sharedUri = intent.getClipData().getItemAt(0).getUri();
+        }
+        if (sharedUri == null) {
+            showState("L'app che ha condiviso il file non ha fornito un documento leggibile.", true);
+            return;
+        }
+        setSelectedDocument(sharedUri);
+    }
+
+    private void setSelectedDocument(Uri uri) {
+        documentUri = uri;
+        documentName = queryDisplayName(uri);
+        documentText.setText(documentName);
+        updateControls();
+        showState("Documento pronto. Controlla la stampante e tocca Stampa.", false);
+    }
+
     @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == PICK_DOCUMENT && resultCode == RESULT_OK && data != null && data.getData() != null) {
-            documentUri = data.getData();
-            documentName = queryDisplayName(documentUri);
-            documentText.setText(documentName);
-            updateControls();
-            showState("Documento pronto. Controlla la stampante e tocca Stampa.", false);
+            setSelectedDocument(data.getData());
         }
     }
 

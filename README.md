@@ -14,8 +14,12 @@ Per provare subito l'interfaccia senza installare l'app, apri [`preview/index.ht
 1. Collega la stampante al telefono con un cavo/adattatore OTG e autorizza l'accesso USB quando Android lo chiede.
 2. Tocca **Collega stampante**, seleziona il dispositivo e avvia **Esegui diagnostica USB**.
 3. La diagnostica mostra VID/PID, interfacce, endpoint e, se la stampante lo fornisce, il Device ID IEEE 1284 con i comandi dichiarati (`CMD`).
-4. Scegli un PDF o un'immagine JPEG, PNG o WebP. Lascia **Automatico** per rilevare il formato della prima pagina PDF (A4, Letter o Legal); per immagini e formati non riconosciuti viene usato A4.
+4. Apri un PDF o un'immagine JPEG, PNG o WebP dal selettore, oppure usa **Condividi / Stampa** da un'altra app per inviarlo a Cavo. Lascia **Automatico** per ricavare il formato dalle dimensioni della prima pagina PDF (A4, A5, B5 ISO, Letter, Legal o Oficio); per immagini e formati non riconosciuti viene usato A4.
 5. **Stampa documento** si abilita solo quando il profilo diretto è identificato come SPL o PCL. Se il protocollo non è determinabile, non viene indovinato: puoi provare il servizio di stampa Android o verificare il modello esatto.
+
+### Linee guida funzionali
+
+La documentazione pubblica di [NokoPrint](https://www.nokoprint.com/?lang=en) descrive un flusso utile da cui prendere spunto, non un'architettura tecnica da copiare: importare file dal selettore o da **Condividi/Stampa**, controllare il job, scegliere opzioni essenziali e inviarlo tramite un trasporto compatibile. Non è pubblica una descrizione verificabile dei suoi driver interni. Per Cavo questo si traduce in un flusso senza pubblicità, file elaborati localmente, ingresso da selettore/condivisione, diagnostica prima dell'invio e driver scelti per il linguaggio reale del modello, non in base a una promessa di compatibilità universale.
 
 ### Diagnostica e compatibilità
 
