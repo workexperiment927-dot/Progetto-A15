@@ -74,7 +74,7 @@ public class MainActivity extends Activity {
     private volatile String diagnosedLanguage = "";
     private Uri documentUri;
     private String documentName;
-    private TextView printerText, documentText, stateText;
+    private TextView printerText, documentText, stateText, connectionBadge, readinessText;
     private Button connectButton, diagnoseButton, printButton, documentButton, androidPrintButton;
     private Spinner paperSpinner, copiesSpinner;
     private ProgressBar progress;
@@ -187,10 +187,20 @@ public class MainActivity extends Activity {
 
         LinearLayout printerCard = card();
         addSectionHeading(printerCard, "01", "STAMPANTE USB", "Serve un cavo o adattatore OTG");
+        connectionBadge = text("●  NON COLLEGATA", 11, Color.rgb(117, 128, 146), true);
+        connectionBadge.setPadding(dp(11), dp(7), dp(11), dp(7));
+        connectionBadge.setBackground(round(Color.rgb(240, 243, 247), 20));
+        LinearLayout.LayoutParams badgeLp = new LinearLayout.LayoutParams(-2, -2);
+        badgeLp.topMargin = dp(16);
+        printerCard.addView(connectionBadge, badgeLp);
         printerText = text("Nessuna stampante selezionata", 15, INK, true);
         LinearLayout.LayoutParams ptextLp = new LinearLayout.LayoutParams(-1, -2);
         ptextLp.topMargin = dp(18);
         printerCard.addView(printerText, ptextLp);
+        readinessText = text("Collega la stampante per iniziare.", 12, MUTED, false);
+        LinearLayout.LayoutParams readyLp = new LinearLayout.LayoutParams(-1, -2);
+        readyLp.topMargin = dp(5);
+        printerCard.addView(readinessText, readyLp);
         connectButton = button("Collega stampante", BLUE, Color.WHITE);
         LinearLayout.LayoutParams connectLp = new LinearLayout.LayoutParams(-1, dp(50));
         connectLp.topMargin = dp(15);
@@ -619,10 +629,38 @@ public class MainActivity extends Activity {
         if (printerText == null) return;
         printerText.setText(selectedDevice == null ? "Nessuna stampante selezionata" : deviceLabel(selectedDevice));
         boolean printerReady = selectedDevice != null && usbManager.hasPermission(selectedDevice);
-        boolean directPrintReady = printerReady && documentUri != null && hasSupportedDiagnosis(selectedDevice);
+        boolean diagnosed = printerReady && hasSupportedDiagnosis(selectedDevice);
+        boolean directPrintReady = diagnosed && documentUri != null;
+        if (!printerReady) {
+            connectionBadge.setText("●  " + (selectedDevice == null ? "NON COLLEGATA" : "AUTORIZZAZIONE NECESSARIA"));
+            connectionBadge.setTextColor(Color.rgb(117, 128, 146));
+            connectionBadge.setBackground(round(Color.rgb(240, 243, 247), 20));
+            readinessText.setText(selectedDevice == null
+                    ? "Collega la stampante via USB OTG e autorizza l'accesso."
+                    : "Conferma la richiesta USB di Android per continuare.");
+            readinessText.setTextColor(MUTED);
+        } else if (directPrintReady) {
+            connectionBadge.setText("●  COLLEGATA · " + diagnosedLanguage);
+            connectionBadge.setTextColor(Color.rgb(22, 132, 91));
+            connectionBadge.setBackground(round(Color.rgb(229, 247, 239), 20));
+            readinessText.setText("✓ Pronta per inviare “" + documentName + "” via USB. La stampa fisica dipende dalla compatibilità del modello.");
+            readinessText.setTextColor(Color.rgb(22, 132, 91));
+        } else if (diagnosed) {
+            connectionBadge.setText("●  COLLEGATA · " + diagnosedLanguage);
+            connectionBadge.setTextColor(Color.rgb(22, 132, 91));
+            connectionBadge.setBackground(round(Color.rgb(229, 247, 239), 20));
+            readinessText.setText("Connessione e profilo verificati. Scegli un documento per preparare la stampa.");
+            readinessText.setTextColor(MUTED);
+        } else {
+            connectionBadge.setText("●  COLLEGATA · DIAGNOSI DA FARE");
+            connectionBadge.setTextColor(Color.rgb(155, 103, 35));
+            connectionBadge.setBackground(round(Color.rgb(255, 247, 229), 20));
+            readinessText.setText("Stampante rilevata. Avvia la diagnostica USB prima dell'invio.");
+            readinessText.setTextColor(Color.rgb(155, 103, 35));
+        }
         connectButton.setText(printerReady ? "Cambia stampante" : "Collega stampante");
         diagnoseButton.setEnabled(printerReady);
-        printButton.setText("Stampa documento");
+        printButton.setText(directPrintReady ? "✓ Pronta · Stampa documento" : "Stampa documento");
         printButton.setEnabled(directPrintReady);
         printButton.setAlpha(printButton.isEnabled() ? 1f : 0.48f);
         androidPrintButton.setEnabled(documentUri != null);
@@ -717,6 +755,12 @@ public class MainActivity extends Activity {
         documentButton.setEnabled(!busy);
         androidPrintButton.setEnabled(!busy && documentUri != null);
         paperSpinner.setEnabled(!busy); copiesSpinner.setEnabled(!busy);
+        if (busy) {
+            readinessText.setText("Invio del documento alla stampante in corso…");
+            readinessText.setTextColor(BLUE);
+        } else {
+            updateControls();
+        }
     }
 
     private void printDocument(UsbDevice device, Uri uri, int paperSelection, int copies, String language) throws Exception {
